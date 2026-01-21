@@ -15,8 +15,12 @@ def add_student(roll_number, name, email, department):
         roll_number=roll_number, name=name, email=email, department=department
     )
 
-    session.add(student)
-    session.commit()
+    try:
+        session.add(student)
+        session.commit()
+    except Exception as e:
+        session.rollback()
+        print("Error:", e)
     session.close()
     return True
 

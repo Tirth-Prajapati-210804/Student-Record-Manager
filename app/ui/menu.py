@@ -19,11 +19,15 @@ def show_menu():
         print("4. Delete Student")
         print("5. Exit")
 
-        choice = input("Enter choice (1-5): ").strip()
+        try:
+            choice = input("Enter choice (1-5): ").strip()
+        except ValueError:
+            print("Invalid input")
+            continue
 
         if choice == "1":
             add_student_menu()
-
+        
         elif choice == "2":
             view_students_menu()
 
@@ -97,7 +101,7 @@ def update_student_menu():
     if new_dept == "":
         new_dept = None
 
-    updated = update_student(roll, new_name, new_dept)
+    updated = update_student(roll, new_dept, new_name)
 
     if updated:
         print("Student updated successfully.")
@@ -120,4 +124,4 @@ def delete_student_menu():
         print("Student not found.")
 
 
-show_menu()
+
