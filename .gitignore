@@ -1,7 +1,11 @@
-__pycache__/
-*.pyc
-.git
-venv/
-.idea/
-.vscode/
-*.db
+    __pycache__/
+    *.pyc
+    *.pyo
+    *.pyd
+    *.db
+    *.sqlite3
+    .vscode/
+    .idea/
+    *.log
+    .DS_Store
+    Thumbs.db
