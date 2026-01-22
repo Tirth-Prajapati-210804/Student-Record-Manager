@@ -4,83 +4,118 @@ from app.models.student import Student
 
 def add_student(roll_number, name, email, department):
     session = SessionLocal()
-
-    existing = session.query(Student).filter(Student.roll_number == roll_number).first()
-
-    if existing:
-        session.close()
-        return False
-
-    student = Student(
-        roll_number=roll_number, name=name, email=email, department=department
-    )
-
     try:
+        existing = session.query(Student).filter(Student.roll_number == roll_number).first()
+
+        if existing:
+            return False
+
+        student = Student(
+            roll_number=roll_number,
+            name=name,
+            email=email,
+            department=department
+        )
+
         session.add(student)
         session.commit()
+        return True
+    
     except Exception as e:
         session.rollback()
-        print("Error:", e)
-    session.close()
-    return True
+        print("An unexpected error occurred. Please try again.")
+        return False
+    
+    finally:
+        session.close()
 
 
 def get_all_students():
     session = SessionLocal()
-    students = session.query(Student).all()
-    session.close()
-    return students
+    try:
+        students = session.query(Student).order_by(Student.roll_number).all()
+        return students
+    
+    except Exception as e:
+        print("An unexpected error occurred. Please try again.")
+        return []
+    
+    finally:
+        session.close()
 
 
 def get_student_by_roll(roll_number):
     session = SessionLocal()
-    student = session.query(Student).filter(Student.roll_number == roll_number).first()
-    session.close()
-    return student
+    try:
+        student = session.query(Student).filter(Student.roll_number == roll_number).first()
+        return student
 
-
-def get_student_count():
-    session = SessionLocal()
-    count = session.query(Student).count()
-    session.close()
-    return count
+    except Exception as e:
+        print("An unexpected error occurred. Please try again.")
+        return None
+    
+    finally:
+        session.close()
 
 
 def search_students_by_name(name):
     session = SessionLocal()
-    students = session.query(Student).filter(Student.name == name).all()
-    session.close()
-    return students
-
-
-def update_student(roll_number, new_department=None, new_name=None):
-    session = SessionLocal()
-    student = session.query(Student).filter(Student.roll_number == roll_number).first()
-
-    if not student:
+    try:
+        students = session.query(Student).filter(Student.name == name).all()
+        return students
+    
+    except Exception as e:
+        print("An unexpected error occurred. Please try again.")
+        return []
+    
+    finally:
         session.close()
+
+def update_student(roll_number, new_name=None, new_email=None, new_department=None):
+    session = SessionLocal()
+    try:
+        student = session.query(Student).filter(Student.roll_number == roll_number).first()
+
+        if not student:
+            return False
+
+        if new_name:
+            student.name = new_name
+
+        if new_email:
+            student.email = new_email
+
+        if new_department:
+            student.department = new_department
+
+        session.commit()
+        return True
+    
+    except Exception as e:
+        session.rollback()
+        print("An unexpected error occurred. Please try again.")
         return False
-
-    if new_name:
-        student.name = new_name
-
-    if new_department:
-        student.department = new_department
-
-    session.commit()
-    session.close()
-    return True
+    
+    finally:
+        session.close()
 
 
 def delete_student(roll_number):
     session = SessionLocal()
-    student = session.query(Student).filter(Student.roll_number == roll_number).first()
+    try:
+        student = session.query(Student).filter(Student.roll_number == roll_number).first()
 
-    if not student:
-        session.close()
+        if not student:
+            return False
+
+        session.delete(student)
+        session.commit()
+        return True
+    
+    except Exception as e:
+        session.rollback()
+        print("An unexpected error occurred. Please try again.")
         return False
-
-    session.delete(student)
-    session.commit()
-    session.close()
-    return True
+    
+    finally:
+        session.close()
